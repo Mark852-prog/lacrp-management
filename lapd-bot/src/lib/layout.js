@@ -10,30 +10,56 @@ const COLORS = {
   trainee: 0x6b95ea,
 };
 
-// Chain of command, highest first. `tier` decides which channels a rank can see.
+// Chain of command, highest first. `tier` decides which channels a rank can see. `insignia` is the
+// emoji shown next to the rank in /chain-of-command (assets/insignia/<insignia>.png).
 const RANKS = [
-  { name: 'Chief of Police', tier: 'shr' },
-  { name: 'Assistant Chief', tier: 'shr' },
-  { name: 'Deputy Chief', tier: 'shr' },
-  { name: 'Commander', tier: 'shr' },
-  { name: 'Captain III', tier: 'hr' },
-  { name: 'Captain II', tier: 'hr' },
-  { name: 'Captain I', tier: 'hr' },
-  { name: 'Lieutenant II', tier: 'hr' },
-  { name: 'Lieutenant I', tier: 'hr' },
-  { name: 'Sergeant II', tier: 'supervisor' },
-  { name: 'Sergeant I', tier: 'supervisor' },
-  { name: 'Senior Lead Officer', tier: 'officer' },
-  { name: 'Police Officer III', tier: 'officer' },
-  { name: 'Police Officer II', tier: 'officer' },
-  { name: 'Police Officer I', tier: 'officer' },
-  { name: 'Probationary Officer', tier: 'trainee' },
+  { name: 'Chief of Police', tier: 'shr', insignia: 'rank_chief' },
+  { name: 'Assistant Chief', tier: 'shr', insignia: 'rank_ac' },
+  { name: 'Deputy Chief', tier: 'shr', insignia: 'rank_dc' },
+  { name: 'Commander', tier: 'shr', insignia: 'rank_cmdr' },
+  { name: 'Captain III', tier: 'hr', insignia: 'rank_capt' },
+  { name: 'Captain II', tier: 'hr', insignia: 'rank_capt' },
+  { name: 'Captain I', tier: 'hr', insignia: 'rank_capt' },
+  { name: 'Lieutenant II', tier: 'hr', insignia: 'rank_lt2' },
+  { name: 'Lieutenant I', tier: 'hr', insignia: 'rank_lt1' },
+  { name: 'Sergeant II', tier: 'supervisor', insignia: 'rank_sgt2' },
+  { name: 'Sergeant I', tier: 'supervisor', insignia: 'rank_sgt1' },
+  { name: 'Senior Lead Officer', tier: 'officer', insignia: 'rank_slo' },
+  { name: 'Police Officer III', tier: 'officer', insignia: 'rank_po3' },
+  { name: 'Police Officer II', tier: 'officer', insignia: 'rank_po2' },
+  { name: 'Police Officer I', tier: 'officer', insignia: 'rank_po1' },
+  { name: 'Probationary Officer', tier: 'trainee', insignia: 'rank_probie' },
 ];
+
+// What each tier is called in /chain-of-command (same names as the section header roles).
+const TIER_NAMES = {
+  shr: 'Command Staff',
+  hr: 'High Command',
+  supervisor: 'Supervisory Personnel',
+  officer: 'Police Officers',
+  trainee: 'Probationary Officers',
+};
 
 // Division ladders. They sit below the ranks, so a member's name colour always comes from their rank.
 const DIVISIONS = {
   training: ['Head Instructor', 'Senior Instructor', 'Instructor', 'Junior Instructor', 'Trial Instructor'],
   ia: ['Head of Internal Affairs', 'Senior Internal Affairs', 'Internal Affairs', 'Junior Internal Affairs', 'Trial Internal Affairs'],
+  metro: ['Metro Commander', 'Metro Supervisor', 'SWAT Operator', 'SWAT Candidate'],
+  detective: ['Detective Supervisor', 'Detective', 'Detective Trainee'],
+  traffic: ['Traffic Supervisor', 'Motor Officer'],
+  k9: ['K-9 Handler'],
+  air: ['Air Unit Pilot'],
+};
+
+// Division name roles, in the order the "Department Structure" button lists them.
+const DIVISION_NAMES = {
+  training: 'Training Division',
+  ia: 'Internal Affairs Division',
+  metro: 'Metropolitan Division',
+  detective: 'Detective Bureau',
+  traffic: 'Traffic Division',
+  k9: 'K-9 Unit',
+  air: 'Air Support Division',
 };
 
 // A plain white line role that separates sections on a member's profile. It's long enough to sit on a row
@@ -72,21 +98,11 @@ const ROLES = [
   { name: 'Los Angeles Police Department', color: 0x2f6db5, hoist: false },
 
   divider('Divisions'),
-  { name: 'Training Division', color: DIVISION_COLORS.training, hoist: false },
-  { name: 'Internal Affairs Division', color: DIVISION_COLORS.ia, hoist: false },
-  { name: 'Metropolitan Division', color: DIVISION_COLORS.metro, hoist: false },
-  { name: 'Detective Bureau', color: DIVISION_COLORS.detective, hoist: false },
-  { name: 'Traffic Division', color: DIVISION_COLORS.traffic, hoist: false },
-  { name: 'K-9 Unit', color: DIVISION_COLORS.k9, hoist: false },
-  { name: 'Air Support Division', color: DIVISION_COLORS.air, hoist: false },
+  ...Object.entries(DIVISION_NAMES).map(([key, name]) => ({ name, color: DIVISION_COLORS[key], hoist: false })),
   { name: 'Community Relations Office', color: DIVISION_COLORS.community, hoist: false },
 
   divider('Division Ranks'),
-  ...group(DIVISION_COLORS.metro, ['Metro Commander', 'Metro Supervisor', 'SWAT Operator', 'SWAT Candidate']),
-  ...group(DIVISION_COLORS.detective, ['Detective Supervisor', 'Detective', 'Detective Trainee']),
-  ...group(DIVISION_COLORS.traffic, ['Traffic Supervisor', 'Motor Officer']),
-  ...group(DIVISION_COLORS.k9, ['K-9 Handler']),
-  ...group(DIVISION_COLORS.air, ['Air Unit Pilot']),
+  ...['metro', 'detective', 'traffic', 'k9', 'air'].flatMap((key) => group(DIVISION_COLORS[key], DIVISIONS[key])),
 
   divider('Department Duties'),
   ...group(0xd4a017, [
@@ -376,4 +392,4 @@ const isLineRole = (name) => isLine(name);
 // Categories /setup looks after. Anything in one of these that isn't in the layout above is removed if it's empty.
 const OWNED_CATEGORY = /^\[LAPD\] •/;
 
-module.exports = { COLORS, RANKS, DIVISIONS, ROLES, ACCESS, CATEGORIES, channelName, normalize, isLine, isLineRole, OWNED_CATEGORY };
+module.exports = { COLORS, RANKS, TIER_NAMES, DIVISIONS, DIVISION_NAMES, ROLES, ACCESS, CATEGORIES, channelName, normalize, isLine, isLineRole, OWNED_CATEGORY };

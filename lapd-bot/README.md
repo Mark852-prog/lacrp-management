@@ -53,6 +53,17 @@ puts everything in order with divider lines, and deletes channels left over in `
 if nobody ever posted in them. The bot needs **Manage Roles** and **Manage Channels**; if it lacks them,
 `/setup` replies with a re-invite link.
 
+## Chain of command (`/chain-of-command`)
+
+Posts every rank, grouped by tier, with its insignia and role, plus a **Department Structure** button that
+shows each division and its ranks. Run it again in the same channel to update the post instead of adding a
+new one. Role mentions don't ping anyone.
+
+The insignia are pictures in `assets/insignia/`. The bot uploads them as its own emojis the first time
+(they show up in the Developer Portal under **Emojis**). To change one, delete it there and replace the
+picture, and the bot uploads the new one next time. Which rank gets which insignia is set in `RANKS` in
+`src/lib/layout.js`.
+
 ## Making it yours
 
 - **Quotes:** edit `QUOTES` in `src/lib/branding.js`. The status changes every 5 minutes.

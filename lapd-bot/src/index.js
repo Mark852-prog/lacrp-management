@@ -7,6 +7,7 @@ const { Client, GatewayIntentBits, Events, MessageFlags } = require('discord.js'
 const branding = require('./lib/branding');
 const web = require('./web/server');
 const tickets = require('./lib/tickets');
+const chainOfCommand = require('./lib/chainOfCommand');
 
 for (const key of ['DISCORD_TOKEN', 'GUILD_ID']) {
   if (!process.env[key]) {
@@ -47,6 +48,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
       const reply = { content: 'Something went wrong with that ticket action. Try again in a moment.', flags: MessageFlags.Ephemeral };
       return (interaction.replied || interaction.deferred ? interaction.followUp(reply) : interaction.reply(reply)).catch(() => {});
     });
+  }
+  if (interaction.customId === chainOfCommand.STRUCTURE_BUTTON) {
+    return chainOfCommand.handle(interaction).catch((err) => console.error('Department Structure failed:', err));
   }
   if (!interaction.isChatInputCommand()) return;
   const command = commands.get(interaction.commandName);
