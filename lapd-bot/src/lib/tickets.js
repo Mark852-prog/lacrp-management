@@ -7,6 +7,7 @@ const {
 } = require('discord.js');
 const { ACCESS, normalize } = require('./layout');
 const { COLORS } = require('./branding');
+const owner = require('./owner');
 
 const BANNER = path.join(__dirname, '..', '..', 'assets', 'ticket-banner.webp');
 const CATEGORY_NAME = 'Open Tickets'; // kept outside the [LAPD] categories so /setup never touches it
@@ -128,6 +129,9 @@ async function onForm(interaction, type) {
   if (findOpen(guild, type, user.id)) return interaction.editReply('You already have a ticket of this type open.');
 
   const staff = staffRoles(guild, type);
+  // Owners see every ticket. Overwrites must name a server member, so skip owners who aren't in it.
+  const owners = (await Promise.all([...owner.OWNER_IDS].filter((id) => id !== user.id)
+    .map((id) => guild.members.fetch(id).catch(() => null)))).filter(Boolean);
   const access = [P.ViewChannel, P.SendMessages, P.ReadMessageHistory, P.AttachFiles, P.EmbedLinks];
   const channel = await guild.channels.create({
     name: `${type}-${user.username}`.slice(0, 90),
@@ -138,6 +142,7 @@ async function onForm(interaction, type) {
       { id: guild.members.me.id, type: OverwriteType.Member, allow: [...access, P.ManageChannels] },
       { id: user.id, type: OverwriteType.Member, allow: access },
       ...staff.map((r) => ({ id: r.id, type: OverwriteType.Role, allow: access })),
+      ...owners.map((m) => ({ id: m.id, type: OverwriteType.Member, allow: access })),
     ],
     reason: `${TYPES[type].label} ticket for ${user.tag}`,
   });
@@ -158,7 +163,7 @@ async function onClose(interaction) {
   const { channel, guild, member } = interaction;
   const [, type, openerId] = (channel.topic ?? '').split(':');
   if (!TYPES[type]) return interaction.reply({ content: 'This is not a ticket channel.', flags: MessageFlags.Ephemeral });
-  const isStaff = member.permissions.has(P.Administrator)
+  const isStaff = owner.isAdmin(member)
     || staffRoles(guild, type).some((r) => member.roles.cache.has(r.id));
   if (!isStaff && member.id !== openerId) {
     return interaction.reply({ content: 'Only staff or the person who opened this ticket can close it.', flags: MessageFlags.Ephemeral });

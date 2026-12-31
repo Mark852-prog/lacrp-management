@@ -53,6 +53,12 @@ puts everything in order with divider lines, and deletes channels left over in `
 if nobody ever posted in them. The bot needs **Manage Roles** and **Manage Channels**; if it lacks them,
 `/setup` replies with a re-invite link.
 
+## Who can use what
+
+`/setup`, `/ticketpanel` and `/chain-of-command` are for administrators and the bot owner. The owner
+(set in `src/lib/owner.js`, plus anyone in `BOT_OWNER_ID` in `.env`) can use every command and see every
+ticket, whatever roles or department they're in.
+
 ## Chain of command (`/chain-of-command`)
 
 Posts every rank, grouped by tier, with its insignia and role, plus a **Department Structure** button that

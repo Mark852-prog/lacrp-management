@@ -1,20 +1,17 @@
 // /setup - builds the LAPD ranks, roles, categories and channels (admins only).
-const { SlashCommandBuilder, PermissionFlagsBits, AttachmentBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, AttachmentBuilder, MessageFlags } = require('discord.js');
 const setup = require('../lib/setup');
 
 module.exports = {
+  adminOnly: true,
   data: new SlashCommandBuilder()
     .setName('setup')
     .setDescription('Build the LAPD roles and channels')
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand((s) => s.setName('preview').setDescription('Show what would change, without changing anything'))
     .addSubcommand((s) => s.setName('build').setDescription('Make the server match the LAPD layout')),
 
   async execute(interaction) {
     const { guild } = interaction;
-    if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
-      return interaction.reply({ content: 'Only administrators can run this.', flags: MessageFlags.Ephemeral });
-    }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const missing = setup.missingPermissions(guild.members.me);

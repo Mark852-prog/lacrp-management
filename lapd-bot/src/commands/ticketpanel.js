@@ -1,12 +1,12 @@
 // /ticketpanel - posts the ticket panel, or updates the one already in that channel (admins only).
-const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, ChannelType, MessageFlags } = require('discord.js');
 const tickets = require('../lib/tickets');
 
 module.exports = {
+  adminOnly: true,
   data: new SlashCommandBuilder()
     .setName('ticketpanel')
     .setDescription('Post or update the ticket panel')
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addChannelOption((o) => o.setName('channel').setDescription('Where to post it (default: here)')
       .addChannelTypes(ChannelType.GuildText)),
 

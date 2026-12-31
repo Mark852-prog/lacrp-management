@@ -8,6 +8,7 @@ const branding = require('./lib/branding');
 const web = require('./web/server');
 const tickets = require('./lib/tickets');
 const chainOfCommand = require('./lib/chainOfCommand');
+const owner = require('./lib/owner');
 
 for (const key of ['DISCORD_TOKEN', 'GUILD_ID']) {
   if (!process.env[key]) {
@@ -55,6 +56,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
   const command = commands.get(interaction.commandName);
   if (!command) return;
+  // Admin-only commands are visible to everyone (so owners without Administrator can see them) and checked here.
+  if (command.adminOnly && !owner.isAdmin(interaction.member)) {
+    return interaction.reply({ content: 'Only administrators can use this command.', flags: MessageFlags.Ephemeral });
+  }
   try {
     await command.execute(interaction);
   } catch (err) {

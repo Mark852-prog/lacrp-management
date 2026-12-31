@@ -1,12 +1,12 @@
 // /chain-of-command - posts the chain of command, or updates the one already in that channel (admins only).
-const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, ChannelType, MessageFlags } = require('discord.js');
 const chainOfCommand = require('../lib/chainOfCommand');
 
 module.exports = {
+  adminOnly: true,
   data: new SlashCommandBuilder()
     .setName('chain-of-command')
     .setDescription('Post or update the chain of command')
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addChannelOption((o) => o.setName('channel').setDescription('Where to post it (default: here)')
       .addChannelTypes(ChannelType.GuildText)),
 
