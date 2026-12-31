@@ -60,8 +60,8 @@ shows each division and its ranks. Run it again in the same channel to update th
 new one. Role mentions don't ping anyone.
 
 The insignia are pictures in `assets/insignia/`. The bot uploads them as its own emojis the first time
-(they show up in the Developer Portal under **Emojis**). To change one, delete it there and replace the
-picture, and the bot uploads the new one next time. Which rank gets which insignia is set in `RANKS` in
+(they show up in the Developer Portal under **Emojis**). To change one, replace the picture: the bot
+notices and uploads the new one the next time `/chain-of-command` runs. Which rank gets which insignia is set in `RANKS` in
 `src/lib/layout.js`.
 
 ## Making it yours
